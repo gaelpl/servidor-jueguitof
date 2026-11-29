@@ -82,6 +82,13 @@ const verificarTokenOpcional = (solicitud, respuesta, siguiente) => {
 // VALIDACIONES
 // ==========================================
 const NOMBRE_USUARIO_REGEX = /^[a-zA-Z0-9._-]+$/;
+const NOMBRES_USUARIO_PROHIBIDOS = new Set(['putito']);
+
+const claveNombreUsuarioProhibido = (usuario) =>
+    usuario.toLowerCase().replace(/[._-]+/g, '');
+
+const esNombreUsuarioProhibido = (usuario) =>
+    NOMBRES_USUARIO_PROHIBIDOS.has(claveNombreUsuarioProhibido(usuario));
 
 const esNombreUsuarioValido = (usuario) => {
     return (
@@ -129,6 +136,13 @@ const manejarRegistroUsuario = async (solicitud, respuesta) => {
                 estado: 'error',
                 mensaje:
                     'El nombre de usuario debe tener entre 3 y 30 caracteres y solo puede contener letras, números, puntos, guiones y guiones bajos.'
+            });
+        }
+
+        if (esNombreUsuarioProhibido(usuarioNormalizado)) {
+            return respuesta.status(400).json({
+                estado: 'error',
+                mensaje: 'El nombre de usuario no está permitido.'
             });
         }
 

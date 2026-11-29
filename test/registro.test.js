@@ -7,7 +7,7 @@ describe('Pruebas del Endpoint POST /register', () => {
     // Limpiar los usuarios de prueba después de cada test
     afterEach((done) => {
         bd.run(
-            "DELETE FROM usuarios WHERE LOWER(usuario) IN ('nuevo_test', 'nuevo_trim')",
+            "DELETE FROM usuarios WHERE LOWER(usuario) IN ('nuevo_test', 'nuevo_trim', 'putito', 'pu_tito', 'pu.tito', 'pu-tito')",
             done
         );
     });
@@ -89,5 +89,35 @@ describe('Pruebas del Endpoint POST /register', () => {
 
         expect(respuestaLogin.statusCode).toBe(200);
         expect(respuestaLogin.body.estado).toBe('exito');
+    });
+
+    it('debe rechazar nombres ofensivos de la denylist', async () => {
+        const respuesta = await request(servidor)
+            .post('/register')
+            .send({
+                usuario: 'putito',
+                contrasena: 'passwordSeguro123'
+            });
+
+        expect(respuesta.statusCode).toBe(400);
+        expect(respuesta.body.estado).toBe('error');
+        expect(respuesta.body.mensaje).toBe('El nombre de usuario no está permitido.');
+    });
+
+    it('debe rechazar variantes de nombres ofensivos', async () => {
+        const variantes = ['Putito', 'pu_tito', 'pu.tito', 'PU-TITO'];
+
+        for (const usuario of variantes) {
+            const respuesta = await request(servidor)
+                .post('/register')
+                .send({
+                    usuario,
+                    contrasena: 'passwordSeguro123'
+                });
+
+            expect(respuesta.statusCode).toBe(400);
+            expect(respuesta.body.estado).toBe('error');
+            expect(respuesta.body.mensaje).toBe('El nombre de usuario no está permitido.');
+        }
     });
 });
